@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claire's Store - GCash Dashboard System</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /* Sinakop ang buong screen layout (Full-width dashboard) */
+        .dashboard-container {
+            width: 100%;
+            max-width: 1100px;
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 35px rgba(0, 125, 252, 0.1);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        /* Header Banner */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #007EFA, #0056b3);
+            padding: 20px 24px;
+            color: white;
+        }
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .brand-logo {
+            width: 52px;
+            height: 52px;
+            background: #ffffff;
+            color: #007EFA;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .store-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .brand-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #e0f2fe;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .live-clock {
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            text-align: right;
+            font-weight: 600;
+        }
+        /* 2-Column Grid Body para sakupin ang buong espasyo */
+        .dashboard-body {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+            padding: 24px;
+            background-color: #f8fafc;
+        }
+        @media (max-width: 850px) {
+            .dashboard-body {
+                grid-template-columns: 1fr;
+            }
+        }
+        .panel {
+            background: #ffffff;
+            padding: 18px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+        .panel-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #334155;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 8px;
+        }
+        .form-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        select, input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.2s;
+            background-color: #fff;
+        }
+        select:focus, input:focus {
+            border-color: #007EFA;
+            box-shadow: 0 0 0 3px rgba(0, 126, 250, 0.15);
+        }
+        .full-width {
+            grid-column: span 2;
+        }
+        .btn-add {
+            background: linear-gradient(135deg, #007EFA, #0063cc);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 5px;
+            transition: opacity 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 126, 250, 0.25);
+        }
+        .btn-add:hover {
+            opacity: 0.95;
+        }
+        /* Stats Cards sa kaliwang panel */
+        .stats-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .stat-box {
+            background-color: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .stat-box.full {
+            background: linear-gradient(135deg, #f0f7ff, #e0f2fe);
+            border-color: #bae6fd;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+        .stat-box.full .stat-value {
+            color: #007EFA;
+            font-size: 1.4rem;
+        }
+        /* Table Controls & Table area sa kanan */
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+        .search-box {
+            flex: 1;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+        .btn-export {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.2);
+        }
+        .btn-export:hover {
+            opacity: 0.9;
+        }
+        .table-responsive {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #fff;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            text-align: left;
+        }
+        th {
+            background: #007EFA;
+            color: white;
+            padding: 11px 10px;
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+        }
+        tr:hover {
+            background-color: #f8fafc;
+        }
+        .badge-in {
+            background-color: #dcfce7;
+            color: #166534;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+        .badge-out {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+        .btn-delete {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            padding: 2px 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <!-- Header Banner -->
+    <div class="brand-header">
+        <div class="brand-left">
+            <div class="brand-logo">G</div>
+            <div>
+                <div class="store-name">Claire's Store</div>
+                <div class="brand-title">GCash Auto-Tracker Dashboard</div>
+            </div>
+        </div>
+        <div class="live-clock" id="liveClock">Loading time...</div>
+    </div>
+
+    <!-- Dashboard Content Grid (Gamit ang buong screen) -->
+    <div class="dashboard-body">
+        
+        <!-- KALIWANG PANEL: Manual Input & Summary Stats -->
+        <div class="panel">
+            <div class="panel-title">📝 Bagong Transaksyon</div>
+            <div class="form-group">
+                <select id="gcType" class="full-width">
+                    <option value="Cash In">Cash In</option>
+                    <option value="Cash Out">Cash Out</option>
+                </select>
+                <input type="number" id="gcAmount" placeholder="Amount (₱)" oninput="computeFee()">
+                <input type="number" id="gcFee" placeholder="Fee (₱)" readonly style="background-color: #f8fafc; font-weight: bold;">
+                <input type="text" id="gcRef" placeholder="Reference Number (Required)" class="full-width" required>
+                <button class="btn-add full-width" onclick="addTransaction()">+ Magdagdag</button>
+            </div>
+
+            <div class="panel-title" style="margin-top: 20px;">📊 Kabuuang Ulat</div>
+            <div class="stats-stack">
+                <div class="stat-box">
+                    <span class="stat-label">Total Cash In</span>
+                    <span class="stat-value" id="totalIn">₱0.00</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Total Cash Out</span>
+                    <span class="stat-value" id="totalOut">₱0.00</span>
+                </div>
+                <div class="stat-box full">
+                    <span class="stat-label">Kabuuang Kita sa Fee Ngayon (Today)</span>
+                    <span class="stat-value" id="todayFee">₱0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- KANANG PANEL: Search, Export & Expanded Table -->
+        <div class="panel">
+            <div class="panel-title">🔍 Kasaysayan at Listahan ng Transaksyon</div>
+            
+            <div class="controls-row">
+                <input type="text" id="searchBox" class="search-box" placeholder="🔍 Hanapin ang Ref No. o Uri..." oninput="renderTracker()">
+                <button class="btn-export" onclick="exportToCSV()">📥 Export Excel</button>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Oras / Petsa</th>
+                            <th>Uri</th>
+                            <th>Amount</th>
+                            <th>Fee</th>
+                            <th>Ref No.</th>
+                            <th>❌</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let transactions = JSON.parse(localStorage.getItem("claire_gcash_dashboard_data")) || [];
+
+    setInterval(() => {
+        let now = new Date();
+        document.getElementById("liveClock").innerHTML = now.toLocaleDateString() + "<br>" + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }, 1000);
+
+    function calculateAutoFee(amount) {
+        if (!amount || amount <= 0) return 0;
+        if (amount <= 999) {
+            return 10;
+        } else {
+            let calculated = amount * 0.02;
+            return Math.round(calculated / 5) * 5; 
+        }
+    }
+
+    function computeFee() {
+        let amount = parseFloat(document.getElementById("gcAmount").value);
+        document.getElementById("gcFee").value = calculateAutoFee(amount);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        let paramType = urlParams.get('type');
+        let paramAmount = urlParams.get('amount');
+        let paramRef = urlParams.get('ref');
+
+        if (paramAmount && paramRef) {
+            let type = paramType ? paramType : "Cash In";
+            let amount = parseFloat(paramAmount);
+            let fee = calculateAutoFee(amount);
+            let ref = paramRef.trim();
+
+            let exists = transactions.some(tx => tx.ref === ref);
+            if (!exists) {
+                let now = new Date();
+                let timeStr = (now.getMonth() + 1) + '/' + now.getDate() + '/' + now.getFullYear() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                transactions.unshift({ time: timeStr, type, amount, fee, ref });
+                renderTracker();
+            }
+        }
+    });
+
+    function renderTracker() {
+        let tbody = document.getElementById("transactionTableBody");
+        tbody.innerHTML = "";
+        
+        let sumIn = 0;
+        let sumOut = 0;
+        let todayFeeSum = 0;
+        let todayDateStr = new Date().toLocaleDateString();
+        let searchQuery = document.getElementById("searchBox").value.toLowerCase();
+
+        let filteredTransactions = transactions.filter(tx => {
+            return tx.ref.toLowerCase().includes(searchQuery) || 
+                   tx.type.toLowerCase().includes(searchQuery) || 
+                   tx.time.toLowerCase().includes(searchQuery);
+        });
+
+        transactions.forEach(tx => {
+            if (tx.type === "Cash In") sumIn += tx.amount;
+            if (tx.type === "Cash Out") sumOut += tx.amount;
+
+            let txDateStr = new Date(tx.time).toLocaleDateString();
+            if (txDateStr === todayDateStr) {
+                todayFeeSum += tx.fee;
+            }
+        });
+
+        filteredTransactions.forEach((tx) => {
+            let originalIndex = transactions.findIndex(t => t.ref === tx.ref);
+            let badgeClass = tx.type === "Cash In" ? "badge-in" : "badge-out";
+
+            let row = document.createElement("tr");
+            row.innerHTML = `
+                <td><small>${tx.time}</small></td>
+                <td><span class="${badgeClass}">${tx.type}</span></td>
+                <td><b>₱${tx.amount.toLocaleString('en-US', {minimumFractionDigits: 2})}</b></td>
+                <td><span style="color:#059669; font-weight:bold;">₱${tx.fee.toLocaleString('en-US', {minimumFractionDigits: 2})}</span></td>
+                <td><code style="color:#007EFA; font-weight:bold;">${tx.ref}</code></td>
+                <td><button class="btn-delete" onclick="deleteTransaction(${originalIndex})">🗑️</button></td>
+            `;
+            tbody.appendChild(row);
+        });
+
+        document.getElementById("totalIn").textContent = "₱" + sumIn.toLocaleString('en-US', {minimumFractionDigits: 2});
+        document.getElementById("totalOut").textContent = "₱" + sumOut.toLocaleString('en-US', {minimumFractionDigits: 2});
+        document.getElementById("todayFee").textContent = "₱" + todayFeeSum.toLocaleString('en-US', {minimumFractionDigits: 2});
+
+        localStorage.setItem("claire_gcash_dashboard_data", JSON.stringify(transactions));
+    }
+
+    function addTransaction() {
+        let type = document.getElementById("gcType").value;
+        let amount = parseFloat(document.getElementById("gcAmount").value);
+        let fee = parseFloat(document.getElementById("gcFee").value);
+        let ref = document.getElementById("gcRef").value.trim();
+
+        if (!amount || isNaN(amount) || amount <= 0) {
+            alert("Mangyaring maglagay ng tamang halaga (Amount).");
+            return;
+        }
+        if (!ref) {
+            alert("Kailangan ang Reference Number! Hindi ito maaaring blangko.");
+            document.getElementById("gcRef").focus();
+            return;
+        }
+
+        let exists = transactions.some(tx => tx.ref === ref);
+        if (exists) {
+            alert("Ang Reference Number na ito ay naitala na!");
+            return;
+        }
+
+        if (isNaN(fee)) fee = calculateAutoFee(amount);
+
+        let now = new Date();
+        let timeStr = (now.getMonth() + 1) + '/' + now.getDate() + '/' + now.getFullYear() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        transactions.unshift({ time: timeStr, type, amount, fee, ref });
+
+        document.getElementById("gcAmount").value = "";
+        document.getElementById("gcFee").value = "";
+        document.getElementById("gcRef").value = "";
+        renderTracker();
+    }
+
+    function deleteTransaction(index) {
+        if (confirm("Burahin ang transaksyong ito?")) {
+            transactions.splice(index, 1);
+            renderTracker();
+        }
+    }
+
+    function exportToCSV() {
+        if (transactions.length === 0) {
+            alert("Walang transaksyon para i-export.");
+            return;
+        }
+
+        let csvContent = "data:text/csv;charset=utf-8,Oras,Uri,Amount,Fee,Reference Number\r\n";
+        transactions.forEach(tx => {
+            csvContent += `"${tx.time}","${tx.type}",${tx.amount},${tx.fee},"${tx.ref}"\r\n`;
+        });
+
+        let encodedUri = encodeURI(csvContent);
+        let link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "claire_store_gcash_report.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    window.onload = function() {
+        renderTracker();
+    };
+</script>
+
+</body>
+</html>
